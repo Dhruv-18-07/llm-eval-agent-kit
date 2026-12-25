@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "description": "Synthetic local knowledge base and operational policy lookup table for offline benchmarking and tests."
+  },
+  "documents": [
+    {
+      "doc_id": "doc_bm25",
+      "title": "BM25 Retrieval Mechanics",
+      "tags": ["retrieval", "bm25", "rag"],
+      "content": "Okapi BM25 scores lexical relevance using term-frequency saturation controlled by k1 (typically 1.2 to 2.0) and document length normalization controlled by b (typically 0.75). Length normalization penalizes overly verbose documents so long passages cannot dominate retrieval scores solely due to word count, while saturation ensures repeated occurrences of a single term yield diminishing score gains."
+    },
+    {
+      "doc_id": "doc_eval_metrics",
+      "title": "Automated Judge Calibration and Cohen's Kappa",
+      "tags": ["evaluation", "kappa", "metrics"],
+      "content": "Raw percent agreement between an automated judge and human annotations can look artificially high under class imbalance because random guessing matches the majority class. Cohen's kappa adjusts observed agreement by chance agreement using (p_o - p_e) / (1 - p_e). Production automated judges should achieve Cohen's kappa >= 0.75 against calibrated human annotations while also tracking F1 score and p95 latency."
+    },
+    {
+      "doc_id": "doc_dataset_qc",
+      "title": "Evaluation Dataset Quality Control",
+      "tags": ["qc", "jsonl", "data-quality"],
+      "content": "Before running benchmark evaluations, JSONL datasets must pass automated quality control checks for malformed JSON lines, missing required labels or prompts, normalized duplicate prompts that cause benchmark leakage, and class imbalance where the majority-to-minority label ratio exceeds 3.0."
+    },
+    {
+      "doc_id": "doc_tool_safety",
+      "title": "Safe Tool Calling and Sandboxing in Agents",
+      "tags": ["agents", "security", "tools"],
+      "content": "Tool-calling agents must never pass model-generated expressions into raw eval() or shell interpreters. Instead, arithmetic tools should parse expressions with an explicit AST whitelist, validate typed inputs against registered tool registries, handle runtime errors such as division by zero cleanly, and emit structured step trace logging for every tool invocation."
+    },
+    {
+      "doc_id": "doc_rag_abstention",
+      "title": "Grounded Synthesis and Abstention Policy",
+      "tags": ["rag", "hallucination", "grounding"],
+      "content": "Grounded RAG agents require non-zero retrieval relevance before synthesizing factual claims and attach source citations for every retrieved passage used. When no knowledge base chunk matches the query above the relevance threshold, the agent must abstain rather than fabricate facts."
+    },
+    {
+      "doc_id": "doc_feedback_taxonomy",
+      "title": "Customer Feedback Taxonomy Drift Monitoring",
+      "tags": ["ml-ops", "classification", "drift"],
+      "content": "Production feedback classification pipelines track per-class precision, recall, and volume shifts across customer taxonomy labels. Periodic stratified human audits catch label drift and emerging themes before downstream analytics degrade."
+    },
+    {
+      "doc_id": "doc_edtech_grading",
+      "title": "Rubric-Based Grading for Educational Assessments",
+      "tags": ["rubric", "grading", "edtech"],
+      "content": "Rubric-based automated grading decomposes open-ended responses into verifiable rubric criteria covering factual accuracy, required domain concepts, and grounded reasoning. Explicit rubric checklists improve repeatable scoring and produce actionable rationales compared to opaque single-number scores."
+    },
+    {
+      "doc_id": "doc_reproducibility",
+      "title": "Reproducible Evaluation Runs and Artifacts",
+      "tags": ["reproducibility", "artifacts", "experiments"],
+      "content": "Reproducible evaluation runs pin random seeds, compute SHA-256 content hashes for both the dataset and knowledge base, record model and retrieval configurations, and save versioned JSON run artifacts so engineering teams can perform exact side-by-side regression comparisons."
+    }
+  ],
+  "lookup_table": {
+    "eval_api_p95_sla_ms": {
+      "value": "250 ms",
+      "owner": "ml-platform",
+      "description": "Maximum p95 latency target for the evaluation REST API"
+    },
+    "min_judge_kappa": {
+      "value": "0.75",
+      "owner": "ai-evals",
+      "description": "Minimum Cohen's kappa required to promote an automated judge to production"
+    },
+    "max_imbalance_ratio": {
+      "value": "3.0",
+      "owner": "data-qc",
+      "description": "Maximum allowed majority-to-minority class ratio before flagging dataset imbalance"
+    },
+    "default_bm25_params": {
+      "value": "k1=1.5, b=0.75",
+      "owner": "retrieval-team",
+      "description": "Standard Okapi BM25 hyperparameters for local document retrieval"
+    },
+    "token_price_per_1k_usd": {
+      "value": "$0.002",
+      "owner": "finops",
+      "description": "Blended evaluation inference cost per 1,000 tokens"
+    },
+    "artifact_retention_days": {
+      "value": "90 days",
+      "owner": "ml-platform",
+      "description": "Retention window for reproducible JSON evaluation run artifacts"
+    }
+  }
+}
